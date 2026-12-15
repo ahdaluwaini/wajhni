@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>وجّهني</title>
+<meta name="claude:search" content="Prototype for computing students with several pages: home, start (a short quiz picks one of four majors: computer systems engineering, computer science, IT, multimedia), a guide with a learning roadmap that tracks progress, courses, websites, certificates, a community area by city, and an about page. Bilingual Arabic and English, teal and blue theme, accessibility controls.">
+<style>
+:root{
+  --bg:#f3f8f7;--fg:#13201e;--muted:#4a5c59;--card:#ffffff;--line:#b9cfcb;
+  --teal:#0d7f70;--blue:#2563a8;--accent:var(--teal);--accent-ink:#ffffff;--focus:#c25a10;
+  --grad:linear-gradient(135deg,#0d7f70 0%,#2563a8 100%);
+  --fs:16px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#0e1a19;--fg:#e6f2f0;--muted:#a9c2be;--card:#172624;--line:#2d4a46;--teal:#4fd1bb;--blue:#7fb3ea;--accent:var(--teal);--accent-ink:#0a1614;--focus:#f2a25c;--grad:linear-gradient(135deg,#1f8f7c 0%,#3a78bd 100%);color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0e1a19;--fg:#e6f2f0;--muted:#a9c2be;--card:#172624;--line:#2d4a46;--teal:#4fd1bb;--blue:#7fb3ea;--accent:var(--teal);--accent-ink:#0a1614;--focus:#f2a25c;--grad:linear-gradient(135deg,#1f8f7c 0%,#3a78bd 100%);color-scheme:dark}
+:root[data-contrast="high"]{--bg:#000;--fg:#fff;--muted:#fff;--card:#000;--line:#fff;--teal:#7dffe6;--blue:#9dc8ff;--accent:#7dffe6;--accent-ink:#000;--focus:#ffe066;--grad:#000;color-scheme:dark}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 "Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+.hero{background:var(--grad);color:#fff;border-radius:0 0 28px 28px;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px))) 0;padding:30px max(16px,env(safe-area-inset-left,0px)) 24px}
+.hero-in{max-width:1040px;margin:0 auto}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.hero h1{font-size:1.75em;margin:0;text-wrap:balance}
+.hero .sub{color:#e4f5f1;margin:.2rem 0 0}
+.nav{max-width:1040px;margin:12px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.nav a{display:inline-block;padding:8px 14px;min-height:44px;line-height:28px;border-radius:999px;color:#fff;text-decoration:none;border:2px solid rgba(255,255,255,.5);box-sizing:border-box}
+.nav a[aria-current="page"]{background:#fff;color:var(--teal);border-color:#fff;font-weight:700}
+.wrap{max-width:1040px;margin:0 auto;padding-block:24px 64px}
+h2{font-size:1.2em;margin:.2rem 0 .6rem;text-wrap:balance}
+.sub{color:var(--muted);margin:.2rem 0 .6rem}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:inherit;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:8px 14px;min-height:44px;min-width:44px;transition:transform .15s,background .15s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+.hero button{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.5)}
+.hero button[aria-pressed="true"]{background:#fff;color:var(--teal);border-color:#fff}
+button:hover,.btn:hover{transform:translateY(-1px)}
+@media (prefers-reduced-motion: reduce){button:hover,.btn:hover{transform:none}}
+button.primary,.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px;min-width:0;box-shadow:0 10px 28px rgba(13,127,112,.09)}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:start;margin-top:10px}
+.opt .mark{width:1.5em;height:1.5em;border:2px solid var(--teal);border-radius:50%;display:inline-grid;place-items:center;flex:none;font-size:.8em}
+.opt[aria-checked="true"] .mark{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.opt[aria-checked="true"]{font-weight:600}
+.bar{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--grad);width:0}
+@media (prefers-reduced-motion: no-preference){.bar i{transition:width .35s}.card{animation:rise .35s ease both}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.illus{width:100%;max-width:300px;height:auto;display:block;margin:6px auto 10px}
+.steps{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:12px 0 0;padding:0;list-style:none}
+.steps li{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.steps b{display:block;color:var(--teal)}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tabs button[aria-selected="true"]{background:var(--grad);color:#fff;border-color:transparent}
+ul{padding-inline-start:1.3rem;margin:.4rem 0}
+li{margin:.4rem 0}
+a{color:var(--blue);text-underline-offset:3px}
+.note{font-size:.9em;color:var(--muted)}
+.road{list-style:none;padding:0;margin:8px 0 0;position:relative}
+.road li{position:relative;padding:10px 12px 10px 48px;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.road li::before{content:attr(data-n);position:absolute;inset-inline-start:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-size:.8em;font-weight:700}
+.road li.done{opacity:.75}
+.road li.done::before{content:"✓"}
+.road label{display:flex;gap:10px;align-items:center;margin:0;font-weight:500;cursor:pointer}
+.road input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--teal)}
+.progress-line{font-weight:600;color:var(--teal)}
+label{display:block;margin-top:10px;font-weight:600}
+textarea,input,select{width:100%;box-sizing:border-box;font:inherit;background:var(--bg);color:var(--fg);border:2px solid var(--line);border-radius:10px;padding:8px;margin-top:6px;min-height:44px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.msg{font-weight:600;margin-top:8px}
+.badge{display:inline-block;font-size:.9em;font-weight:600;border:1px solid var(--teal);border-radius:999px;padding:0 12px;color:var(--teal);margin:2px 0 6px}
+
+.page h2:focus{outline:none}
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.10);z-index:-1;pointer-events:none}
+.hero::before{width:360px;height:360px;top:-160px;inset-inline-end:-120px}
+.hero::after{width:260px;height:260px;bottom:-140px;inset-inline-start:-90px;background:rgba(255,255,255,.07)}
+.hero h1{letter-spacing:-.01em}
+.eyebrow{display:inline-block;font-size:.85em;letter-spacing:.02em;background:rgba(255,255,255,.18);border-radius:999px;padding:2px 12px;margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0 4px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.5em;color:var(--teal);line-height:1.2}
+.stat span{font-size:.9em;color:var(--muted)}
+.mcard{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.mcard:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(13,127,112,.18);border-color:var(--teal)}
+.opt{transition:transform .15s ease,border-color .15s ease,background .15s ease}
+.opt:hover{border-color:var(--teal);transform:translateX(-3px);background:linear-gradient(90deg,rgba(13,127,112,.08),transparent)}
+.resbox{animation:pop .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.ring{width:84px;height:84px;flex:none}
+.ring circle{fill:none;stroke-width:8}
+.ring .bg{stroke:var(--line)}
+.ring .fg{stroke:url(#ringGrad);stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.ring text{font-size:15px;font-weight:700;fill:var(--fg);font-family:inherit}
+.progress-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.guide-hero{background:var(--grad);color:#fff;border-radius:16px;padding:16px 18px;margin-top:14px}
+.guide-hero h2{color:#fff;margin:0 0 4px}
+.guide-hero .note,.guide-hero p{color:#e8f7f3}
+.guide-hero .badge{background:rgba(255,255,255,.2);border-color:transparent;color:#fff}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(13,127,112,.35)}50%{box-shadow:0 0 0 12px rgba(13,127,112,0)}}
+.needle{animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.blob{animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(10px,-8px)}}
+@media (prefers-reduced-motion: reduce){
+  .needle,.blob,.pulse,.resbox,.card,.mcard,.bar i,.ring .fg{animation:none!important;transition:none!important}
+  .mcard:hover,.opt:hover{transform:none}
+}
+body{background:radial-gradient(circle at 95% 0%,rgba(37,99,168,.12),transparent 40%),radial-gradient(circle at 0% 30%,rgba(13,127,112,.10),transparent 35%),var(--bg)}
+.hero-art{width:100%;max-width:280px;height:auto;display:block;margin:4px auto 6px}
+.qhead{display:flex;justify-content:center;margin-top:12px}
+.qhead svg{width:100%;max-width:220px;height:auto}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.mcard svg{width:100%;height:auto;border-radius:10px;background:linear-gradient(135deg,rgba(13,127,112,.10),rgba(37,99,168,.10))}
+.mcard h3{margin:4px 0 0;font-size:1.05em;text-wrap:balance}
+.mcard p{margin:0;color:var(--muted);font-size:.92em}
+.mcard .btn{margin-top:auto}
+.next-row{justify-content:center;margin-top:22px}
+.cta{font-size:1.15em;padding:12px 26px;min-height:52px;box-shadow:0 8px 20px rgba(13,127,112,.25)}
+.section-title{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.section-title::after{content:"";flex:1;height:2px;background:var(--grad);border-radius:2px;opacity:.5}
+.resbox{text-align:center}
+.resbox .illus{max-width:260px}
+@media (max-width:420px){.hero h1{font-size:1.5em}.tools button{padding:6px 10px}}
+</style>
+</head>
+<body>
+<header class="hero" role="banner">
+  <div class="hero-in">
+    <div class="hero-top">
+      <div>
+        <h1 id="title"></h1>
+        <p class="sub" id="tagline"></p>
+      </div>
+      <div class="tools" role="group" id="toolsGrp" aria-label="Display and language">
+        <button type="button" id="smaller">A−</button>
+        <button type="button" id="bigger">A+</button>
+        <button type="button" id="langBtn"></button>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Page: home -->
+  <section id="page-home" class="page card" hidden aria-labelledby="homeH">
+    <div id="homeArt"></div>
+    <div id="homeStats" class="stats"></div>
+    <h2 id="homeH" tabindex="-1"></h2>
+    <p id="homeText"></p>
+    <div class="hero-actions" id="homeActions"></div>
+    <h2 class="section-title" id="stepsH" style="margin-top:18px"></h2>
+    <ol class="steps" id="homeSteps"></ol>
+    <h2 class="section-title" id="mjH" style="margin-top:18px"></h2>
+    <div class="mgrid" id="homeMajors"></div>
+    <div class="row next-row"><a class="btn primary cta" id="homeNext" href="#start"></a></div>
+  </section>
+
+  <!-- Page: start (quiz, then result) -->
+  <section id="page-start" class="page" hidden>
+    <div id="qart" class="qhead"></div>
+    <div id="quiz" class="card" aria-labelledby="qh">
+      <h2 id="qh" tabindex="-1"></h2>
+      <div class="bar" aria-hidden="true"><i id="progress"></i></div>
+      <p class="note" id="qcount"></p>
+      <p id="qtext" style="font-weight:600"></p>
+      <div id="qopts" role="radiogroup"></div>
+      <div class="row"><button type="button" id="prevQ"></button></div>
+    </div>
+    <div id="result" class="card" hidden aria-live="polite">
+      <h2 id="resTitle" tabindex="-1"></h2>
+      <div id="resIllus"></div>
+      <div id="resBody"></div>
+      <label for="manual" id="manualLbl"></label>
+      <select id="manual"></select>
+      <div class="row">
+        <button type="button" class="primary" id="confirmBtn">نعم، افتح دليلي</button>
+        <button type="button" id="retryBtn">لا، أعد الاختبار</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Page: guide -->
+  <section id="page-guide" class="page" hidden>
+    <div class="card" id="majorBox"></div>
+    <nav class="tabs" role="tablist" id="tabs" aria-label="Guide sections"></nav>
+    <div class="card" id="panel" role="tabpanel"></div>
+  </section>
+
+  <!-- Page: community -->
+  <section id="page-community" class="page" hidden>
+    <div class="card" id="communityBox" aria-labelledby="comH"></div>
+  </section>
+
+  <!-- Page: about -->
+  <section id="page-about" class="page card" hidden aria-labelledby="aboutH">
+    <h2 id="aboutH" tabindex="-1"></h2>
+    <div id="aboutBody"></div>
+  </section>
+</main>
+
+<script>
+const UI = {
+  ar:{dir:'rtl',title:'وجّهني',tag:'ثلاث أسئلة تكشف تخصصك ومسارك، وبعدها خريطة تعلم كاملة تبدأ من الصفر.',
+    nav:{home:'الرئيسية',start:'ابدأ',guide:'دليلي',community:'المجتمع',about:'عن الموقع'},
+    home:{title:'مش متأكد من تخصصك؟ وجّهني بيوصلك له',text:'وجّهني بيساعدك تعرف شو يناسبك فعلاً، وبعدين يوريك الطريق خطوة بخطوة: من أول سطر كود لحد مشروع يفرق في سيرتك الذاتية.',stats:[['4','تخصصات حاسوب'],['16','مساراً داخلها'],['3','أسئلة فقط'],['مجاني','بدون تسجيل']],
+      steps:[['1. ابدأ الاختبار','ثلاث أسئلة تتعمق مع كل إجابة، وما في إجابة غلط.'],['2. اعرف مسارك','نقترح تخصصاً ومساراً داخله، والقرار الأخير إلك.'],['3. ابدأ التعلم','خريطة وكورسات ومواقع وشهادات مجانية، ومجتمع من طلاب منطقتك.']],
+      start:'ابدأ الاختبار', guide:'افتح دليلي', community:'تصفح المجتمع', needChoice:'ابدأ الاختبار أولاً عشان نعرف تخصصك.'},
+    about:{title:'عن الموقع',body:['منصة إرشادية تساعد طلاب الحاسوب على استكشاف التخصصات والمسارات التعليمية المناسبة لهم.','الخصوصية: لا يطلب الموقع اسمك أو رقم هاتفك. تُحفظ اختياراتك وملاحظاتك على جهازك.','إمكانية الوصول: تقدر تكبر الخط، وتفعّل التباين العالي، والمعلومة مش معتمدة على اللون بس.','الاقتراحات مبنية على إجاباتك، وليست حكماً نهائياً.']},
+    quiz:'اختبار تحديد التخصص',of:'من',prev:'السابق',
+    resT:'هل هذا تخصصك؟',confirm:'نعم، افتح دليلي',openGuide:'افتح دليلي',retry:'لا، أعد الاختبار',
+    tie:'إجاباتك تقرب من تخصصين. اختر الأنسب لك من القائمة.',
+    manualLbl:'أو اختر تخصصاً آخر بنفسك',
+    contrast:'تباين عالٍ',
+    tabs:['خريطة التعلم','كورسات يوتيوب','مواقع تعليمية','شهادات مجانية','ملاحظاتي','المجتمع'],
+    disclaimer:'هذا اقتراح مبني على إجاباتك، وليس حكماً نهائياً. جرّب الأساسيات وقرّر بنفسك.',
+    selectFirst:'اختر إجابة أولاً لتكمل.',
+    noNotes:'ما في ملاحظات بعد. اكتب أول ملاحظة لتبدأ.',
+    saved:'تم الحفظ على هذا الجهاز فقط.', saveFail:'ما قدرنا نحفظ. جرّب مرة ثانية.',
+    communityTitle:'المجتمع', communityHint:'ابحث عن مجموعة طلاب في تخصصك داخل جامعتك، أو أنشئ مجموعة جديدة على واتساب أو تيليغرام.',
+    prototypeNote:'الملاحظات والاختيارات تُحفظ على هذا الجهاز فقط، ولا تُرسل إلى مستخدمين آخرين.',
+    yt:'ابحث في يوتيوب', ytNote:'روابط بحث لأن قوائم التشغيل تتغير؛ اختر الأعلى مشاهدة والأحدث.',
+    certNote:'تأكد من شروط كل برنامج؛ بعضها مجاني للتدقيق فقط.',
+    notesLbl:'اسم جامعتك', noteLbl:'ملخص أو رأي عن مادة',
+    progress:'أنجزت {n} من {t} خطوات', reset:'ابدأ من جديد', resetDone:'تم مسح التقدم على هذا الجهاز.',
+    areaLbl:'منطقتك (المدينة أو المخيم، بدون عنوان)', areaPick:'اختر منطقتك',
+    optIn:'أريد أن أظهر لطلاب في منطقتي كمهتم بمجموعة دراسة',
+    privacyNote:'نعرض المنطقة فقط، لا العنوان ولا رقم الهاتف. المشاركة اختيارية، وتقدر تلغيها متى شئت.',
+    optInFirst:'فعّل الخيار واختر منطقتك لتظهر في القائمة.',
+    noGroups:'ما في مجموعات بعد في {a}. اختيارك محفوظ على هذا الجهاز فقط، والربط الحقيقي بين الطلاب يحتاج خادماً وموافقة واضحة من كل طالب.',
+    saveCommunity:'حفظ اختياري', communitySaved:'تم حفظ اختيارك على هذا الجهاز.',
+    saveNotes:'حفظ على جهازي'},
+  en:{dir:'ltr',title:'Wajhni',tag:'Three questions reveal your major and track, then a full learning path from zero.',
+    nav:{home:'Home',start:'Start',guide:'My guide',community:'Community',about:'About'},
+    home:{title:'Not sure what to study? Wajhni finds it',text:'Wajhni shows what fits you, then maps the way forward step by step, from your first line of code to a project that stands out on your CV.',stats:[['4','computing majors'],['16','tracks inside'],['3','questions only'],['Free','no sign-up']],
+      steps:[['1. Start the quiz','Three questions that go deeper with each answer. No wrong answers.'],['2. Find your track','We suggest a major and a track inside it. The final call is yours.'],['3. Start learning','A roadmap, courses, websites, free certificates, and a community from your area.']],
+      start:'Start the quiz', guide:'Open my guide', community:'Browse the community', needChoice:'Start the quiz first so we know your major.'},
+    about:{title:'About this site',body:['Wajhni is a prototype for a Human Computer Interaction course project.','Privacy: we collect no names or phone numbers. Everything you write stays on your device.','Accessibility: you can enlarge the text, turn on high contrast, and information never depends on color alone.','Suggestions are based on your answers and are not a final verdict.']},
+    quiz:'Major finder quiz',of:'of',prev:'Back',
+    resT:'Is this your major?',confirm:'Yes, open my guide',openGuide:'Open my guide',retry:'No, retake the quiz',
+    tie:'Your answers point to two majors. Pick the one that fits you.',
+    manualLbl:'Or choose a different major yourself',
+    contrast:'High contrast',
+    tabs:['Learning roadmap','YouTube courses','Free websites','Free certificates','My notes','Community'],
+    disclaimer:'This suggestion is based on your answers, not a final verdict. Try the basics and decide for yourself.',
+    selectFirst:'Choose an answer first to continue.',
+    noNotes:'No notes yet. Write your first one to start.',
+    saved:'Saved on this device only.', saveFail:'Could not save. Please try again.',
+    communityTitle:'Community', communityHint:'Find a student group in your major at your university, or start one on WhatsApp or Telegram.',
+    prototypeNote:'Prototype: the community and notes save only on your device and are not sent to other students.',
+    yt:'Search YouTube', ytNote:'These link to search results because playlists change. Pick the most viewed and recent.',
+    certNote:'Check each program\'s terms; some are free only to audit.',
+    notesLbl:'Your university', noteLbl:'Summary or opinion about a course',
+    progress:'{n} of {t} steps done', reset:'Start over', resetDone:'Progress cleared on this device.',
+    areaLbl:'Your area (city or camp, no address)', areaPick:'Choose your area',
+    optIn:'I want students in my area to see that I am looking for a study group',
+    privacyNote:'We show only the area, never your address or phone number. Joining is optional, and you can leave any time.',
+    optInFirst:'Turn on the option and choose your area to appear in the list.',
+    noGroups:'No groups yet in {a}. Your choice is saved on this device only. Real matching between students needs a server and clear consent from each student.',
+    saveCommunity:'Save my choice', communitySaved:'Your choice is saved on this device.',
+    saveNotes:'Save on this device'}
+};
+
+const MAJORS = {
+  cse:{ar:'هندسة أنظمة الحاسوب',en:'Computer Systems Engineering',
+    desc:{ar:'تحب الربط بين البرمجة والأجهزة: المتحكمات، الشبكات، وأنظمة التشغيل.',en:'You like connecting software with hardware: microcontrollers, networks, and operating systems.'},
+    roadmap:{ar:['أساسيات: الدوائر الرقمية، وC وPython','تنظيم الحاسوب: المعالج والذاكرة وlogic gates','أنظمة التشغيل: العمليات والخيوط وإدارة الذاكرة','الأنظمة المدمجة: Arduino ثم ESP32','الشبكات: TCP/IP ونموذج OSI','مشروع: جهاز ذكي يرسل بيانات عبر الشبكة','الاحتراف: Embedded Linux أو تصميم الـ FPGA أو الأمن'],
+             en:['Basics: digital circuits, C and Python','Computer organization: CPU, memory, logic gates','Operating systems: processes, threads, memory','Embedded systems: Arduino then ESP32','Networks: TCP/IP and the OSI model','Project: a smart device that sends data over a network','Pro level: Embedded Linux, FPGA design, or security']},
+    yt:[{ar:'أسامة الزيرو – Elzero Web School',en:'Osama Elzero – Elzero Web School',q:'',u:'https://www.youtube.com/@ElzeroWebSchool'},{ar:'عبد الرحمن جمال',en:'Abdelrahman Gamal',q:'',u:'https://www.youtube.com/@AbdelrahmanGamal'},{ar:'Codezilla – إسلام',en:'Codezilla',q:'',u:'https://www.youtube.com/@Codezilla'},{ar:'CS50 بالعربي / دورة هارفارد',en:'CS50 (Harvard intro to CS)',q:'CS50 full course'},{ar:'تنظيم الحاسوب',en:'Computer organization',q:'computer organization full course'},{ar:'أنظمة التشغيل',en:'Operating systems',q:'operating systems full course'},{ar:'Arduino من الصفر',en:'Arduino from zero',q:'Arduino full course for beginners'}],
+    sites:[{ar:'MIT OpenCourseWare',en:'MIT OpenCourseWare',u:'https://ocw.mit.edu/'},{ar:'Arduino Docs',en:'Arduino Docs',u:'https://docs.arduino.cc/'},{ar:'Khan Academy',en:'Khan Academy',u:'https://www.khanacademy.org/'}],
+    certs:[{ar:'Cisco Networking Academy (مجاني)',en:'Cisco Networking Academy (free)',u:'https://www.netacad.com/'},{ar:'Harvard CS50 (شهادة مجانية)',en:'Harvard CS50 (free certificate)',u:'https://cs50.harvard.edu/'}]},
+  cs:{ar:'علوم الحاسوب',en:'Computer Science',
+    desc:{ar:'تحب المنطق والخوارزميات وبناء برامج ذكية.',en:'You enjoy logic, algorithms, and building smart software.'},
+    roadmap:{ar:['أساسيات: Git وسطر الأوامر والرياضيات المتقطعة','Python ثم JavaScript: متغيرات وحلقات ودوال','هياكل البيانات والخوارزميات','تطوير الويب: HTML وCSS ثم React','قواعد البيانات وSQL','مشروع حقيقي على GitHub','الاحتراف: الذكاء الاصطناعي أو الأمن أو الحوسبة السحابية'],
+             en:['Basics: Git, command line, discrete math','Python then JavaScript: variables, loops, functions','Data structures and algorithms','Web: HTML and CSS then React','Databases and SQL','A real project on GitHub','Pro level: AI, security, or cloud computing']},
+    yt:[{ar:'أسامة الزيرو – Elzero Web School',en:'Osama Elzero – Elzero Web School',q:'',u:'https://www.youtube.com/@ElzeroWebSchool'},{ar:'عبد الرحمن جمال',en:'Abdelrahman Gamal',q:'',u:'https://www.youtube.com/@AbdelrahmanGamal'},{ar:'Codezilla – إسلام',en:'Codezilla',q:'',u:'https://www.youtube.com/@Codezilla'},{ar:'CS50 بالعربي / دورة هارفارد',en:'CS50 (Harvard intro to CS)',q:'CS50 full course'},{ar:'دورة Python للمبتدئين',en:'Python full course for beginners',q:'Python full course for beginners'},{ar:'هياكل البيانات والخوارزميات',en:'Data structures and algorithms',q:'data structures and algorithms full course'},{ar:'JavaScript من الصفر',en:'JavaScript from zero',q:'JavaScript full course for beginners'}],
+    sites:[{ar:'freeCodeCamp',en:'freeCodeCamp',u:'https://www.freecodecamp.org/'},{ar:'The Odin Project',en:'The Odin Project',u:'https://www.theodinproject.com/'},{ar:'MDN Web Docs',en:'MDN Web Docs',u:'https://developer.mozilla.org/'}],
+    certs:[{ar:'Harvard CS50 (شهادة مجانية)',en:'Harvard CS50 (free certificate)',u:'https://cs50.harvard.edu/'},{ar:'Google Career Certificates (بعضها للتدقيق مجاناً)',en:'Google Career Certificates (some free to audit)',u:'https://grow.google/certificates/'}]},
+  it:{ar:'تكنولوجيا المعلومات',en:'Information Technology',
+    desc:{ar:'تحب تشغيل الأنظمة وحمايتها ودعم الناس فيها.',en:'You like running, securing, and supporting systems.'},
+    roadmap:{ar:['أساسيات: كيف يعمل الحاسوب والشبكة','أنظمة التشغيل: Windows وLinux من الأوامر','الشبكات: IP وDNS وDHCP والتوجيه','إدارة الخوادم والخدمات','الأمن السيبراني: الثغرات الأساسية','السحابة: AWS أو Azure أو Google Cloud للمبتدئين','مشروع: خادم منزلي يعمل بخدمات حقيقية'],
+             en:['Basics: how computers and networks work','Operating systems: Windows and Linux from the command line','Networking: IP, DNS, DHCP, and routing','Server and service administration','Cybersecurity: common vulnerabilities','Cloud: AWS, Azure, or Google Cloud basics','Project: a home server running real services']},
+    yt:[{ar:'شبكات الحاسوب للمبتدئين',en:'Computer networking for beginners',q:'computer networking full course for beginners'},{ar:'Linux للمبتدئين',en:'Linux for beginners',q:'Linux full course for beginners'},{ar:'أساسيات الأمن السيبراني',en:'Cybersecurity basics',q:'cybersecurity full course for beginners'}],
+    sites:[{ar:'Linux Journey',en:'Linux Journey',u:'https://linuxjourney.com/'},{ar:'TryHackMe (مسارات مجانية)',en:'TryHackMe (free paths)',u:'https://tryhackme.com/'},{ar:'Microsoft Learn',en:'Microsoft Learn',u:'https://learn.microsoft.com/'}],
+    certs:[{ar:'Cisco Networking Academy (مجاني)',en:'Cisco Networking Academy (free)',u:'https://www.netacad.com/'},{ar:'Microsoft Learn (مسارات مجانية)',en:'Microsoft Learn (free paths)',u:'https://learn.microsoft.com/'}]},
+  mm:{ar:'الوسائط المتعددة',en:'Multimedia',
+    desc:{ar:'تحب التصميم والصورة والفيديو والتجربة التفاعلية.',en:'You like design, images, video, and interactive experiences.'},
+    roadmap:{ar:['أساسيات: نظرية الألوان والتكوين والطباعة','التصميم الجرافيكي: Figma للواجهات','الصورة والفيديو: مبادئ المونتاج والإضاءة','الرسوم المتحركة والـ 3D: Blender للمبتدئين','أساسيات تجربة المستخدم: البحث والنماذج الأولية','البرمجة الخفيفة: HTML وCSS وJavaScript للتفاعل','مشروع: تطبيق أو موقع تفاعلي مع دراسة مستخدمين'],
+             en:['Basics: color theory, composition, typography','Graphic design: Figma for interfaces','Photo and video: editing and lighting principles','Animation and 3D: Blender for beginners','UX basics: research and prototyping','Light coding: HTML, CSS, and JavaScript for interaction','Project: an interactive app or site with user testing']},
+    yt:[{ar:'Figma من الصفر',en:'Figma from zero',q:'Figma tutorial for beginners full course'},{ar:'Blender للمبتدئين',en:'Blender for beginners',q:'Blender full beginner course'},{ar:'تصميم تجربة المستخدم',en:'UX design basics',q:'UX design full course for beginners'}],
+    sites:[{ar:'Figma Learn',en:'Figma Learn',u:'https://www.figma.com/resources/learn-design/'},{ar:'Blender Tutorials',en:'Blender Tutorials',u:'https://www.blender.org/support/tutorials/'},{ar:'MDN Web Docs',en:'MDN Web Docs',u:'https://developer.mozilla.org/'}],
+    certs:[{ar:'Google UX Design Certificate (بعضه للتدقيق مجاناً)',en:'Google UX Design Certificate (some free to audit)',u:'https://grow.google/certificates/'}]}
+};
+
+const AREAS = [
+  {k:'gaza',ar:'غزة',en:'Gaza'},{k:'khanyounis',ar:'خان يونس',en:'Khan Younis'},{k:'rafah',ar:'رفح',en:'Rafah'},
+  {k:'nuseirat',ar:'النصيرات',en:'Nuseirat'},{k:'deirbalah',ar:'دير البلح',en:'Deir al-Balah'},
+  {k:'bureij',ar:'البريج',en:'Al-Bureij'},{k:'maghazi',ar:'المغازي',en:'Al-Maghazi'},{k:'other',ar:'مكان آخر',en:'Other'}
+];
+const areaName = k => { const a = AREAS.find(x => x.k === k); return a ? L(a) : ''; };
+
+// Adaptive tree: 3 questions per student. Each answer decides the next, deeper question.
+// Root picks the major; the second question narrows the area; the third picks the track.
+const DEPTH = 3;
+const TREE = {
+  root:{q:{ar:'ما الذي تستمتع به أكثر؟',en:'What do you enjoy most?'},opts:[
+    {ar:'ربط البرمجة بالأجهزة والدوائر',en:'Connecting code with devices and circuits',m:'cse',next:'cse'},
+    {ar:'حل المسائل المنطقية وكتابة الخوارزميات',en:'Solving logic problems and writing algorithms',m:'cs',next:'cs'},
+    {ar:'تشغيل الشبكات وحماية الأنظمة',en:'Running networks and protecting systems',m:'it',next:'it'},
+    {ar:'تصميم الصور والفيديو والتجارب',en:'Designing images, video, and experiences',m:'mm',next:'mm'}]},
+  cse:{q:{ar:'أي مشكلة هندسية تود حلها؟',en:'Which engineering problem would you like to solve?'},opts:[
+    {ar:'كيف يتواصل المعالج مع الذاكرة والأجهزة عبر الناقل (Bus)؟',en:'How does the CPU talk to memory and devices over a bus?',next:'cse_a'},
+    {ar:'كيف يُدار الوصول المتزامن للموارد بين البرامج؟',en:'How is concurrent access to shared resources managed?',next:'cse_b'},
+    {ar:'كيف تُرسل البيانات بموثوقية عبر الشبكة (TCP وUDP)؟',en:'How is data sent reliably over a network (TCP and UDP)?',next:'cse_a'},
+    {ar:'كيف تُبنى دائرة منطقية تنفذ عملية حسابية بسرعة؟',en:'How is a logic circuit built to perform arithmetic quickly?',next:'cse_b'}]},
+  cse_a:{q:{ar:'أي نظام تريد أن تبنيه بهذه المعرفة؟',en:'Which system do you want to build with this knowledge?'},opts:[
+    {ar:'نظام مدمج على ESP32 يرسل قراءات الحساسات',en:'An embedded ESP32 system that sends sensor readings',track:{ar:'IoT وأنظمة مدمجة',en:'IoT and embedded systems'},next:null},
+    {ar:'شبكة محلية تربط أجهزة عبر Wi-Fi أو LoRa',en:'A local network connecting devices over Wi-Fi or LoRa',track:{ar:'الشبكات اللاسلكية',en:'Wireless networks'},next:null},
+    {ar:'روبوت بحساسات ومحركات ومتحكم',en:'A robot with sensors, motors, and a controller',track:{ar:'الروبوتات والتحكم',en:'Robotics and control'},next:null}]},
+  cse_b:{q:{ar:'أي مستوى تريد الوصول إليه؟',en:'Which level do you want to reach?'},opts:[
+    {ar:'نواة نظام تشغيل Linux وتعديلها',en:'Modifying a Linux kernel',track:{ar:'Embedded Linux',en:'Embedded Linux'},next:null},
+    {ar:'تصميم معالج بسيط بلغة Verilog وتشغيله على FPGA',en:'Designing a simple processor in Verilog and running it on an FPGA',track:{ar:'تصميم المعالجات وFPGA',en:'Processor design and FPGA'},next:null},
+    {ar:'اكتشاف ثغرات في النظام وحمايته',en:'Finding vulnerabilities in a system and protecting it',track:{ar:'أمن الأنظمة',en:'System security'},next:null}]},
+  cs:{q:{ar:'أي تحد برمجي يثير فضولك؟',en:'Which programming challenge sparks your curiosity?'},opts:[
+    {ar:'تسريع برنامج يعالج ملايين السجلات',en:'Speeding up a program that processes millions of records',next:'cs_a'},
+    {ar:'بناء واجهة وخادم لتطبيق يستخدمه الناس',en:'Building an interface and server for an app people use',next:'cs_b'},
+    {ar:'التنبؤ بسلوك المستخدمين من بياناتهم',en:'Predicting user behavior from their data',next:'cs_a'},
+    {ar:'اكتشاف الهجمات والثغرات في برنامج',en:'Detecting attacks and vulnerabilities in a program',next:'cs_b'}]},
+  cs_a:{q:{ar:'أي أداة تستخدمها لحل هذا التحدي؟',en:'Which tool do you use to solve this challenge?'},opts:[
+    {ar:'نماذج التعلم الآلي مثل الانحدار والشبكات العصبية',en:'Machine learning models such as regression and neural networks',track:{ar:'الذكاء الاصطناعي',en:'Artificial intelligence'},next:null},
+    {ar:'خوارزميات متقدمة كالبحث الثنائي والبرمجة الديناميكية',en:'Advanced algorithms such as binary search and dynamic programming',track:{ar:'الخوارزميات المتقدمة',en:'Advanced algorithms'},next:null},
+    {ar:'Python مع NumPy وPandas لتحليل البيانات',en:'Python with NumPy and Pandas for data analysis',track:{ar:'تحليل البيانات',en:'Data analysis'},next:null}]},
+  cs_b:{q:{ar:'أي طبقة من التطبيق تحب أن تبنيها؟',en:'Which layer of an app do you like building?'},opts:[
+    {ar:'الواجهة الأمامية بـ React',en:'The front end with React',track:{ar:'تطوير الويب',en:'Web development'},next:null},
+    {ar:'تطبيق جوال بـ Flutter أو Kotlin',en:'A mobile app with Flutter or Kotlin',track:{ar:'تطوير تطبيقات الجوال',en:'Mobile app development'},next:null},
+    {ar:'الخادم وقواعد البيانات بـ Node.js أو Django وSQL',en:'The server and databases with Node.js or Django and SQL',track:{ar:'أنظمة الخلفية',en:'Back-end systems'},next:null}]},
+  it:{q:{ar:'ما المشكلة التي تجد نفسك تحلها بشكل طبيعي؟',en:'Which problem do you naturally find yourself solving?'},opts:[
+    {ar:'الخادم توقف: كيف أعيد تشغيله وأراقب الخدمات؟',en:'The server went down: how do I restart it and monitor services?',next:'it_a'},
+    {ar:'الشبكة بطيئة أو انقطعت: أين المشكلة؟',en:'The network is slow or down: where is the problem?',next:'it_b'},
+    {ar:'حساب مستخدم مخترق: كيف أكتشف ما حدث؟',en:'A user account was compromised: how do I find out what happened?',next:'it_a'},
+    {ar:'جهاز لا يتصل بالإنترنت: ما الخطوات؟',en:'A device cannot reach the internet: what are the steps?',next:'it_b'}]},
+  it_a:{q:{ar:'أين تريد أن تشغّل خدماتك؟',en:'Where do you want to run your services?'},opts:[
+    {ar:'خادم Linux داخلي باستخدام Docker',en:'An internal Linux server using Docker',track:{ar:'إدارة الخوادم وLinux',en:'Server administration and Linux'},next:null},
+    {ar:'منصة سحابية مثل AWS أو Azure',en:'A cloud platform such as AWS or Azure',track:{ar:'الحوسبة السحابية',en:'Cloud computing'},next:null},
+    {ar:'نظام مراقبة وكشف تهديدات مثل Wazuh',en:'A monitoring and threat detection system such as Wazuh',track:{ar:'الأمن السيبراني',en:'Cybersecurity'},next:null}]},
+  it_b:{q:{ar:'ما الأداة التي ستبدأ بها؟',en:'Which tool will you start with?'},opts:[
+    {ar:'Cisco Packet Tracer لتصميم شبكة',en:'Cisco Packet Tracer to design a network',track:{ar:'تصميم الشبكات',en:'Network design'},next:null},
+    {ar:'ping وtraceroute وWireshark للتشخيص',en:'ping, traceroute, and Wireshark for diagnosis',track:{ar:'الدعم الفني وحل المشاكل',en:'Technical support and troubleshooting'},next:null},
+    {ar:'جدار ناري وقواعد تصفية الحزم',en:'A firewall and packet filtering rules',track:{ar:'مراقبة الشبكات',en:'Network monitoring'},next:null}]},
+  mm:{q:{ar:'ما الذي تريد أن يشعر به المستخدم؟',en:'What do you want the user to feel?'},opts:[
+    {ar:'أن يفهم الواجهة من أول نظرة ويكمل المهمة بسهولة',en:'To understand the interface at a glance and finish the task easily',next:'mm_a'},
+    {ar:'أن يتأثر بالحركة والإيقاع البصري في الفيديو',en:'To be moved by motion and visual rhythm in a video',next:'mm_b'},
+    {ar:'أن يصل للهدف دون أن يتوقف عند أي خطوة',en:'To reach the goal without stopping at any step',next:'mm_a'},
+    {ar:'أن يعيش تجربة تفاعلية كاملة كأنها قصة',en:'To live a full interactive experience like a story',next:'mm_b'}]},
+  mm_a:{q:{ar:'أي أداة تريد أن تتقنها لهذا الهدف؟',en:'Which tool do you want to master for this goal?'},opts:[
+    {ar:'Figma لبناء نماذج أولية تفاعلية',en:'Figma for building interactive prototypes',track:{ar:'تصميم الواجهات',en:'Interface design'},next:null},
+    {ar:'اختبارات المستخدمين وجلسات الملاحظة',en:'User testing and observation sessions',track:{ar:'بحث تجربة المستخدم',en:'UX research'},next:null},
+    {ar:'نظام تصميم (Design System) بمكونات قابلة لإعادة الاستخدام',en:'A design system with reusable components',track:{ar:'أنظمة التصميم',en:'Design systems'},next:null}]},
+  mm_b:{q:{ar:'أي إنتاج تريد أن تصنعه؟',en:'What do you want to produce?'},opts:[
+    {ar:'مونتاج فيديو مع الصوت والتسلسل الزمني',en:'Video editing with sound and timeline sequencing',track:{ar:'المونتاج والفيديو',en:'Video editing'},next:null},
+    {ar:'مشهد ثلاثي الأبعاد في Blender',en:'A 3D scene in Blender',track:{ar:'الرسوم ثلاثية الأبعاد',en:'3D graphics'},next:null},
+    {ar:'تجربة تفاعلية بـ HTML/JS أو Unity',en:'An interactive experience with HTML/JS or Unity',track:{ar:'الوسائط التفاعلية',en:'Interactive media'},next:null}]}
+};
+
+// Walk the answers from the root. Returns the node to ask now, or the finished major and track.
+function walk(){
+  let id = 'root', major = null, track = null;
+  for (const idx of answers) {
+    const node = TREE[id]; const opt = node && node.opts[idx];
+    if (!opt) return { node: TREE.root, done: false, major: null, track: null, stale: true };
+    if (opt.m) major = opt.m;
+    if (opt.track) track = opt.track;
+    id = opt.next;
+    if (!id) return { node: null, done: true, major, track };
+  }
+  return { node: TREE[id], done: false, major, track };
+}
+
+// Simple SVG illustrations, one per major. No external images, so the page stays within the CSP.
+const ART = {
+  cse:'<svg class="illus" viewBox="0 0 300 180" role="img" aria-label="Chip connected to a network"><rect x="110" y="50" width="80" height="80" rx="10" fill="#0d7f70"/><text x="150" y="97" text-anchor="middle" fill="#fff" font-size="18" font-family="sans-serif">CPU</text>'+[70,120,180,230].map(x=>`<line x1="${x}" y1="90" x2="110" y2="90" stroke="#2563a8" stroke-width="4"/>`).join('')+'<circle cx="60" cy="90" r="14" fill="#2563a8"/><circle cx="240" cy="90" r="14" fill="#2563a8"/><circle cx="150" cy="22" r="12" fill="#7fb3ea"/><circle cx="150" cy="158" r="12" fill="#7fb3ea"/></svg>',
+  cs:'<svg class="illus" viewBox="0 0 300 180" role="img" aria-label="Code brackets and a binary tree"><text x="40" y="110" font-size="90" fill="#0d7f70" font-family="monospace">{</text><text x="220" y="110" font-size="90" fill="#0d7f70" font-family="monospace">}</text><circle cx="150" cy="40" r="14" fill="#2563a8"/><circle cx="110" cy="100" r="12" fill="#2563a8"/><circle cx="190" cy="100" r="12" fill="#2563a8"/><line x1="150" y1="54" x2="110" y2="90" stroke="#7fb3ea" stroke-width="3"/><line x1="150" y1="54" x2="190" y2="90" stroke="#7fb3ea" stroke-width="3"/></svg>',
+  it:'<svg class="illus" viewBox="0 0 300 180" role="img" aria-label="Server with a shield"><rect x="90" y="30" width="120" height="30" rx="6" fill="#2563a8"/><rect x="90" y="68" width="120" height="30" rx="6" fill="#2563a8"/><rect x="90" y="106" width="120" height="30" rx="6" fill="#2563a8"/><circle cx="110" cy="45" r="4" fill="#9ef0d6"/><circle cx="110" cy="83" r="4" fill="#9ef0d6"/><circle cx="110" cy="121" r="4" fill="#9ef0d6"/><path d="M230 60 L260 72 L260 96 Q260 118 230 130 Q200 118 200 96 L200 72 Z" fill="#0d7f70"/><path d="M216 92 l10 10 l18 -20" stroke="#fff" stroke-width="5" fill="none"/></svg>',
+  mm:'<svg class="illus" viewBox="0 0 300 180" role="img" aria-label="Shapes, a play button, and a color wheel"><circle cx="90" cy="90" r="50" fill="#0d7f70" opacity=".85"/><rect x="150" y="50" width="80" height="80" rx="14" fill="#2563a8" opacity=".85" transform="rotate(12 190 90)"/><polygon points="250,40 270,80 230,80" fill="#7fb3ea"/><path d="M120 140 L150 170 L180 140 Z" fill="#9ef0d6"/><polygon points="135,60 150,108 120,108" fill="#fff" opacity=".7"/></svg>'
+};
+
+const HERO_ART = '<svg class="hero-art" viewBox="0 0 300 200" role="img" aria-label="A compass with a laptop and a path"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d7f70"/><stop offset="1" stop-color="#2563a8"/></linearGradient></defs><circle cx="150" cy="100" r="70" fill="none" stroke="url(#g1)" stroke-width="6"/><circle cx="150" cy="100" r="46" fill="#ffffff" opacity=".9"/><g class="needle" style="transform-box:view-box;transform-origin:150px 100px"><polygon points="150,58 162,100 150,142 138,100" fill="#0d7f70"/><polygon points="150,58 162,100 138,100" fill="#2563a8"/></g><circle cx="150" cy="100" r="6" fill="#13201e"/><text x="150" y="30" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#2563a8">N</text><rect x="22" y="150" width="70" height="40" rx="6" fill="#2563a8" opacity=".85"/><rect x="28" y="156" width="58" height="24" rx="3" fill="#9ef0d6"/><rect class="blob" x="208" y="30" width="72" height="40" rx="8" fill="#0d7f70" opacity=".85"/><text x="216" y="56" font-size="18" font-family="monospace" fill="#fff">{ }</text></svg>';
+
+const ROUTES = ['home','start','guide','community','about'];
+let lang = 'ar', answers = [], chosen = null, resultTrack = null, tab = 0, notice = '', suggest = null;
+const $ = id => document.getElementById(id);
+const L = o => (o && typeof o === 'object' && !Array.isArray(o)) ? (o[lang] ?? o.en) : o;
+const T = k => UI[lang][k];
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('wj_' + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('wj_' + k, JSON.stringify(v)); return true; } catch(e){ return false; } },
+  del(k){ try { localStorage.removeItem('wj_' + k); } catch(e){} }
+};
+function el(tag, text, cls){ const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function list(items){ const ul = el('ul'); items.forEach(t => ul.appendChild(el('li', t))); return ul; }
+function link(text, href){ const a = el('a', text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; }
+function currentRoute(){ const r = location.hash.replace('#',''); return ROUTES.includes(r) ? r : 'home'; }
+
+function setFs(){
+  const v = {small:14,normal:16,big:20}; const lvl = store.get('fs', 'normal');
+  document.documentElement.style.setProperty('--fs', (v[lvl] || 16) + 'px');
+}
+
+function buildNav(){
+  const nav = $('nav'); nav.innerHTML = '';
+  ROUTES.forEach(r => {
+    const a = el('a', UI[lang].nav[r]); a.href = '#' + r; a.dataset.route = r;
+    nav.appendChild(a);
+  });
+}
+
+function applyLang(){
+  document.documentElement.lang = lang; document.documentElement.dir = T('dir');
+  document.title = T('title');
+  $('title').textContent = T('title'); $('tagline').textContent = T('tag');
+  $('langBtn').textContent = lang === 'ar' ? 'English' : 'العربية';
+  $('smaller').textContent = 'A−'; $('bigger').textContent = 'A+';
+  buildNav();
+  $('toolsGrp').setAttribute('aria-label', lang === 'ar' ? 'العرض واللغة' : 'Display and language');
+  $('smaller').setAttribute('aria-label', lang === 'ar' ? 'تصغير الخط' : 'Smaller text');
+  $('bigger').setAttribute('aria-label', lang === 'ar' ? 'تكبير الخط' : 'Larger text');
+  $('nav').setAttribute('aria-label', lang === 'ar' ? 'القائمة الرئيسية' : 'Main menu');
+  $('qh').textContent = T('quiz'); $('prevQ').textContent = T('prev');
+  $('resTitle').textContent = T('resT'); $('manualLbl').textContent = T('manualLbl');
+  $('retryBtn').textContent = T('retry');
+  $('confirmBtn').textContent = chosen ? T('openGuide') : T('confirm');
+  fillManual();
+  buildHome(); buildAbout();
+  route();
+}
+
+function fillManual(){
+  const s = $('manual'); const cur = s.value; s.innerHTML = '';
+  Object.keys(MAJORS).forEach(k => { const o = el('option', L(MAJORS[k])); o.value = k; s.appendChild(o); });
+  s.value = cur || suggest || 'cs';
+}
+
+function buildHome(){
+  $('homeH').textContent = T('home').title; $('homeText').textContent = T('home').text;
+  const sts = $('homeStats'); sts.innerHTML = '';
+  T('home').stats.forEach(([n, t]) => { const d = el('div', null, 'stat'); d.append(el('b', n), el('span', t)); sts.appendChild(d); });
+  const ha = $('homeArt'); ha.innerHTML = HERO_ART;
+  const mg = $('homeMajors'); mg.innerHTML = '';
+  Object.keys(MAJORS).forEach(k => {
+    const m = MAJORS[k]; const c = el('div', null, 'mcard');
+    c.innerHTML = ART[k];
+    c.append(el('h3', L(m)), el('p', L(m.desc)));
+    const a = el('a', lang === 'ar' ? 'اختبر نفسك لهذا التخصص' : 'Take the quiz', 'btn'); a.href = '#start';
+    c.appendChild(a); mg.appendChild(c);
+  });
+  const steps = $('homeSteps'); steps.innerHTML = '';
+  T('home').steps.forEach(([h, t]) => { const li = el('li'); li.append(el('b', h), el('span', t)); steps.appendChild(li); });
+  $('stepsH').textContent = lang === 'ar' ? 'كيف يشتغل؟' : 'How it works'; $('mjH').textContent = lang === 'ar' ? 'التخصصات الأربعة' : 'The four majors';
+  $('homeNext').textContent = lang === 'ar' ? 'ابدأ الاختبار  ←' : 'Start the quiz  →';
+  $('homeNext').classList.add('pulse');
+  const acts = $('homeActions'); acts.innerHTML = '';
+  const a1 = el('a', T('home').start, 'btn primary cta'); a1.href = '#start';
+  const a2 = el('a', T('home').guide, 'btn'); a2.href = '#guide';
+  const a3 = el('a', T('home').community, 'btn'); a3.href = '#community';
+  if (!chosen) { a2.setAttribute('aria-disabled', 'true'); a2.title = T('home').needChoice; }
+  acts.append(a1, a2, a3);
+}
+
+function buildAbout(){
+  $('aboutH').textContent = T('about').title;
+  const box = $('aboutBody'); box.innerHTML = '';
+  T('about').body.forEach(t => box.appendChild(el('p', t)));
+}
+
+// ---------- Start page: quiz, then result ----------
+function renderQuiz(){
+  const s = walk();
+  if (s.stale) { answers = []; store.del('ans2'); }
+  if (s.done) return showResult(s);
+  const node = s.node || TREE.root; const step = answers.length;
+  $('quiz').hidden = false; $('result').hidden = true;
+  $('progress').style.width = (step / DEPTH * 100) + '%';
+  $('qart').innerHTML = s.major ? ART[s.major] : HERO_ART;
+  $('qcount').textContent = (step + 1) + ' ' + T('of') + ' ' + DEPTH;
+  $('qtext').textContent = L(node.q);
+  $('prevQ').hidden = step === 0; $('prevQ').textContent = T('prev');
+  const box = $('qopts'); box.innerHTML = '';
+  node.opts.forEach((o, i) => {
+    const b = el('button', null, 'opt');
+    b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
+    const mark = el('span', '', 'mark'); mark.setAttribute('aria-hidden', 'true');
+    b.append(mark, el('span', L(o)));
+    b.onclick = () => {
+      b.setAttribute('aria-checked', 'true'); mark.textContent = '✓';
+      answers.push(i); store.set('ans2', answers);
+      setTimeout(renderQuiz, 180);
+    };
+    box.appendChild(b);
+  });
+}
+
+function showResult(s){
+  const top = s.major; const tr = s.track;
+  suggest = top; resultTrack = tr;
+  $('quiz').hidden = true; $('result').hidden = false;
+  const m = MAJORS[top];
+  const body = $('resBody'); body.innerHTML = '';
+  body.append(el('strong', L(m)));
+  if (tr) body.append(el('p', (lang === 'ar' ? 'مسارك المقترح: ' : 'Suggested track: ') + L(tr), 'msg'));
+  $('result').classList.add('resbox');
+  $('resIllus').innerHTML = ART[top];
+  body.append(el('p', L(m.desc)), el('p', T('disclaimer'), 'note'));
+  fillManual(); $('manual').value = chosen || top;
+  $('confirmBtn').textContent = chosen ? T('openGuide') : T('confirm');
+  $('retryBtn').textContent = T('retry');
+}
+
+$('confirmBtn').onclick = () => {
+  chosen = $('manual').value || suggest;
+  resultTrack = chosen === suggest ? resultTrack : null;
+  store.set('chosen', chosen); store.set('track', resultTrack); tab = 0; store.set('tab', tab);
+  location.hash = '#guide';
+};
+$('retryBtn').onclick = () => {
+  answers = []; chosen = null; resultTrack = null; notice = '';
+  store.del('ans2'); store.del('chosen'); store.del('track');
+  location.hash = '#start'; renderQuiz(); buildHome();
+};
+$('prevQ').onclick = () => { if (answers.length) { answers.pop(); store.set('ans2', answers); renderQuiz(); } };
+
+// ---------- Guide page ----------
+function renderGuide(){
+  const m = MAJORS[chosen];
+  const box = $('majorBox'); box.innerHTML = '';
+  box.append(el('h2', L(m)));
+  if (resultTrack) box.append(el('p', (lang === 'ar' ? 'مسارك: ' : 'Track: ') + L(resultTrack), 'badge'));
+  box.append(el('p', L(m.desc), 'sub'), el('p', T('disclaimer'), 'note'));
+  const tabs = $('tabs'); tabs.innerHTML = '';
+  T('tabs').forEach((t, i) => {
+    const b = el('button', t); b.type = 'button'; b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', i === tab ? 'true' : 'false');
+    b.onclick = () => { tab = i; store.set('tab', tab); renderGuide(); };
+    tabs.appendChild(b);
+  });
+  renderPanel(m);
+}
+
+function renderPanel(m){
+  const p = $('panel'); p.innerHTML = '';
+  if (tab === 0) {
+    const key = 'done_' + chosen;
+    const done = store.get(key, []);
+    const steps = L(m.roadmap);
+    const line = el('p', T('progress').replace('{n}', done.length).replace('{t}', steps.length), 'progress-line');
+    const ol = el('ol', null, 'road');
+    steps.forEach((s, i) => {
+      const li = el('li'); li.setAttribute('data-n', i + 1);
+      const isDone = done.includes(i); if (isDone) li.classList.add('done');
+      const lab = el('label'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = isDone;
+      cb.onchange = () => {
+        const cur = store.get(key, []);
+        const next = cb.checked ? [...new Set([...cur, i])] : cur.filter(x => x !== i);
+        store.set(key, next); renderPanel(m);
+      };
+      lab.append(cb, el('span', s)); li.appendChild(lab); ol.appendChild(li);
+    });
+    const reset = el('button', T('reset')); reset.type = 'button';
+    reset.onclick = () => { store.del(key); renderPanel(m); const s = p.querySelector('[role=status]'); if (s) s.textContent = T('resetDone'); };
+    const pct = steps.length ? Math.round(done.length / steps.length * 100) : 0;
+    const C = 2 * Math.PI * 30;
+    const ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    ring.setAttribute('viewBox', '0 0 80 80'); ring.setAttribute('class', 'ring'); ring.setAttribute('role', 'img');
+    ring.setAttribute('aria-label', pct + '%');
+    ring.innerHTML = '<defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d7f70"/><stop offset="1" stop-color="#2563a8"/></linearGradient></defs><circle class="bg" cx="40" cy="40" r="30"/><circle class="fg" cx="40" cy="40" r="30" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - pct / 100)) + '" transform="rotate(-90 40 40)"/><text x="40" y="45" text-anchor="middle">' + pct + '%</text>';
+    const head = el('div', null, 'progress-head');
+    head.append(ring, line);
+    p.append(el('h2', T('tabs')[0]), head, ol, el('div', null, 'row'));
+    p.querySelector('.row').appendChild(reset);
+  } else if (tab === 1) {
+    p.append(el('h2', T('tabs')[1]));
+    const ul = el('ul');
+    m.yt.forEach(v => { const li = el('li'); const href = v.u || ('https://www.youtube.com/results?search_query=' + encodeURIComponent(v.q)); li.append(el('span', L(v) + ' — '), link(v.u ? (lang === 'ar' ? 'افتح القناة' : 'Open channel') : T('yt'), href)); ul.appendChild(li); });
+    p.append(ul, el('p', T('ytNote'), 'note'));
+  } else if (tab === 2) {
+    p.append(el('h2', T('tabs')[2]));
+    const ul = el('ul'); m.sites.forEach(s => { const li = el('li'); li.append(link(L(s), s.u)); ul.appendChild(li); });
+    p.append(ul);
+  } else if (tab === 3) {
+    p.append(el('h2', T('tabs')[3]));
+    const ul = el('ul'); m.certs.forEach(s => { const li = el('li'); li.append(link(L(s), s.u)); ul.appendChild(li); });
+    p.append(ul, el('p', T('certNote'), 'note'));
+  } else if (tab === 5) {
+    renderCommunity(p);
+  } else if (tab === 4) {
+    p.append(el('h2', T('tabs')[4]));
+    const l1 = el('label', T('notesLbl')); const inp = el('input'); inp.id = 'uni';
+    const l2 = el('label', T('noteLbl')); const ta = el('textarea'); ta.id = 'note'; ta.rows = 4;
+    l1.htmlFor = 'uni'; l2.htmlFor = 'note';
+    const status = el('p', '', 'msg'); status.setAttribute('role', 'status');
+    const save = el('button', T('saveNotes'), 'primary'); save.type = 'button';
+    save.onclick = () => {
+      if (!ta.value.trim()) { status.textContent = T('selectFirst'); return; }
+      status.textContent = store.set('notes', {uni: inp.value, note: ta.value}) ? T('saved') : T('saveFail');
+    };
+    const saved = store.get('notes', null);
+    if (saved) { inp.value = saved.uni || ''; ta.value = saved.note || ''; } else { status.textContent = T('noNotes'); }
+    p.append(l1, inp, l2, ta, el('div', null, 'row'), status, el('p', T('prototypeNote'), 'note'));
+    p.querySelector('.row').appendChild(save);
+  }
+}
+
+// ---------- Community page ----------
+function renderCommunity(box = $('communityBox')){
+  box.innerHTML = '';
+  box.append(el('h2', T('communityTitle')), el('p', T('communityHint')), el('p', T('privacyNote'), 'note'));
+  const l = el('label', T('areaLbl')); const sel = el('select'); sel.id = 'area';
+  const blank = el('option', T('areaPick')); blank.value = ''; sel.appendChild(blank);
+  AREAS.forEach(a => { const o = el('option', L(a)); o.value = a.k; sel.appendChild(o); });
+  l.htmlFor = 'area';
+  const cbLbl = el('label'); cbLbl.style.display = 'flex'; cbLbl.style.gap = '10px'; cbLbl.style.alignItems = 'center';
+  const cb = el('input'); cb.type = 'checkbox'; cb.id = 'optin'; cb.style.width = '22px'; cb.style.height = '22px'; cb.style.minHeight = '0'; cb.style.margin = '0';
+  cbLbl.htmlFor = 'optin'; cbLbl.append(cb, el('span', T('optIn')));
+  const mine = store.get('community', null);
+  if (mine) { sel.value = mine.area || ''; cb.checked = !!mine.optIn; }
+  const status = el('p', '', 'msg'); status.setAttribute('role', 'status');
+  const save = el('button', T('saveCommunity'), 'primary'); save.type = 'button';
+  const out = el('div');
+  const showList = () => {
+    out.innerHTML = '';
+    const cur = store.get('community', null);
+    if (!cur || !cur.optIn || !cur.area) { out.appendChild(el('p', T('optInFirst'), 'note')); return; }
+    out.appendChild(el('p', T('noGroups').replace('{a}', areaName(cur.area)), 'msg'));
+  };
+  save.onclick = () => {
+    const ok = store.set('community', {area: sel.value, optIn: cb.checked});
+    status.textContent = ok ? T('communitySaved') : T('saveFail');
+    showList();
+  };
+  box.append(l, sel, cbLbl, el('div', null, 'row'), status, out, el('p', T('prototypeNote'), 'note'));
+  box.querySelector('.row').appendChild(save);
+  showList();
+}
+
+// ---------- Router ----------
+function route(){
+  let r = currentRoute();
+  if (r === 'guide' && !chosen) { r = 'start'; notice = T('home').needChoice; if (location.hash !== '#start') { location.hash = '#start'; return; } }
+  document.querySelectorAll('.page').forEach(p => p.hidden = true);
+  document.querySelectorAll('.nav a').forEach(a => { if (a.dataset.route === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (r === 'home') { $('page-home').hidden = false; buildHome(); }
+  if (r === 'start') { $('page-start').hidden = false; renderQuiz(); }
+  if (r === 'guide') { $('page-guide').hidden = false; renderGuide(); }
+  if (r === 'community') { $('page-community').hidden = false; renderCommunity(); }
+  if (r === 'about') { $('page-about').hidden = false; buildAbout(); }
+  const h = document.querySelector('#page-' + r + ' h2'); if (h) h.focus({preventScroll: true});
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+// ---------- Display and language ----------
+$('langBtn').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; store.set('lang', lang); applyLang(); };
+$('smaller').onclick = () => { store.set('fs', 'small'); setFs(); };
+$('bigger').onclick = () => { store.set('fs', 'big'); setFs(); };
+
+// ---------- Start-up: restore saved progress ----------
+function restore(){
+  lang = store.get('lang', 'ar');
+  answers = store.get('ans2', []); tab = store.get('tab', 0); resultTrack = store.get('track', null);
+  const c = store.get('chosen', null);
+  if (c && MAJORS[c]) chosen = c;
+  if (!location.hash) location.hash = '#home';
+}
+
+setFs();
+restore();
+applyLang();
+</script>
+</body>
+</html>
